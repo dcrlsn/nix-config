@@ -51,6 +51,7 @@
   };
 
   boot = {
+    kernelPackages = pkgs.linuxPackages_latest;
     consoleLogLevel = 3;
     loader = {
       systemd-boot = {
