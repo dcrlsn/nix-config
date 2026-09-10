@@ -21,6 +21,19 @@ let
     else
       antigravityPkgs.google-antigravity-ide-no-fhs;
   tokyoNightExt = pkgs.vscode-extensions.enkia.tokyo-night;
+
+  defaultSettings = builtins.toJSON {
+    "workbench.colorTheme" = "Tokyo Night";
+    "editor.fontFamily" = "'FiraCode Nerd Font', 'Fira Code', monospace";
+    "editor.fontLigatures" = true;
+    "terminal.integrated.fontFamily" = "'FiraCode Nerd Font', 'Fira Code', monospace";
+    "editor.semanticHighlighting.enabled" = false;
+    "editor.semanticTokenColorCustomizations" = {
+      "[Tokyo Night]" = { "enabled" = false; };
+      "[Tokyo Night Storm]" = { "enabled" = false; };
+      "[Tokyo Night Light]" = { "enabled" = false; };
+    };
+  };
 in
 {
   options.custom.editors.antigravity = {
@@ -56,20 +69,29 @@ in
       anti = "antigravity-ide";
     };
 
-    home-manager.users.${vars.user} = lib.mkIf cfg.enableIde {
+    home-manager.users.${vars.user} = { lib, ... }: lib.mkIf cfg.enableIde {
       home.file = {
         ".antigravity-ide/extensions/${tokyoNightExt.vscodeExtUniqueId}".source =
           "${tokyoNightExt}/share/vscode/extensions/${tokyoNightExt.vscodeExtUniqueId}";
-        ".config/Antigravity IDE/User/settings.json" = {
-          text = builtins.toJSON {
-            "workbench.colorTheme" = "Tokyo Night";
-            "editor.fontFamily" = "'FiraCode Nerd Font', 'Fira Code', monospace";
-            "editor.fontLigatures" = true;
-            "terminal.integrated.fontFamily" = "'FiraCode Nerd Font', 'Fira Code', monospace";
-          };
-          force = true;
-        };
       };
+
+      home.activation.setAntigravitySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        for SETTINGS_DIR in "$HOME/.antigravity-ide/User" "$HOME/.config/Antigravity IDE/User"; do
+          SETTINGS_FILE="$SETTINGS_DIR/settings.json"
+          $DRY_RUN_CMD mkdir -p "$SETTINGS_DIR"
+          if [ -L "$SETTINGS_FILE" ]; then
+            $DRY_RUN_CMD rm -f "$SETTINGS_FILE"
+          fi
+          DEFAULTS='${defaultSettings}'
+          if [ ! -f "$SETTINGS_FILE" ]; then
+            echo "$DEFAULTS" > "$SETTINGS_FILE"
+          else
+            TMP_FILE=$(mktemp)
+            ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$SETTINGS_FILE" <(echo "$DEFAULTS") > "$TMP_FILE" && mv "$TMP_FILE" "$SETTINGS_FILE"
+          fi
+          $DRY_RUN_CMD chmod 644 "$SETTINGS_FILE"
+        done
+      '';
     };
   };
 }
