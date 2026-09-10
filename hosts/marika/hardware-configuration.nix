@@ -16,7 +16,7 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
-  boot.kernelPackages = unstable.linuxKernel.packages.linux_7_1;
+  boot.kernelPackages = unstable.linuxPackages_latest;
   boot.initrd.availableKernelModules = [
     "xhci_pci"
     "ahci"
