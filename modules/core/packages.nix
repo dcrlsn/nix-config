@@ -23,6 +23,7 @@ lib.mkIf config.custom.core.enable {
       killall
       lshw
       nix-tree
+      attic-client
       pciutils
       tldr
       usbutils
