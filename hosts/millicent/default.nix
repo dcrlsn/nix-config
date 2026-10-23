@@ -36,6 +36,7 @@
       libreoffice.enable = true;
       slack.enable = true;
       teams.enable = true;
+      vesktop.enable = true;
     };
     shell = {
       zsh.enable = true;

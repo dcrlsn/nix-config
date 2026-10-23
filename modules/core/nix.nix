@@ -19,7 +19,7 @@ lib.mkIf config.custom.core.enable {
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-        "main:AqeYvOiw9E5ZlrjEV85R3doPMWWcMFjUtLeB5nf3k90="
+        "main:GCTMsVDeuj8jYbHZBDl7GH6y8VL2TPi2RfPaKCrdjfc="
       ];
 
       # Fast timeout: When off-network, fail fast in 5s and fall back without hanging
@@ -32,35 +32,8 @@ lib.mkIf config.custom.core.enable {
         "@wheel"
       ];
 
-      # Automatic cache upload after local builds
-      post-build-hook = pkgs.writeShellScript "attic-post-build-hook" ''
-        set -f # disable globbing
-
-        # 1. Quick probe (2s timeout).
-        # If attic.farumazu.la is unreachable (e.g. laptop off home network), exit immediately with 0.
-        if ! ${pkgs.curl}/bin/curl -s --connect-timeout 2 -m 2 -k https://attic.farumazu.la/ -o /dev/null 2>/dev/null; then
-          exit 0
-        fi
-
-        # 2. Locate Attic client credentials
-        if [ -f "/home/${vars.user}/.config/attic/config.toml" ]; then
-          export XDG_CONFIG_HOME="/home/${vars.user}/.config"
-        elif [ -f "/root/.config/attic/config.toml" ]; then
-          export XDG_CONFIG_HOME="/root/.config"
-        elif [ -f "/etc/nix/attic.toml" ]; then
-          export XDG_CONFIG_HOME="/etc/nix"
-        else
-          exit 0
-        fi
-
-        # 3. Push newly built paths (guaranteed not to fail the build)
-        if [ -n "$OUT_PATHS" ]; then
-          ${pkgs.attic-client}/bin/attic push homelab:main $OUT_PATHS 2>/dev/null || true
-        fi
-
-        exit 0
-      '';
     };
+
     gc = {
       automatic = true;
       dates = "weekly";
@@ -71,6 +44,20 @@ lib.mkIf config.custom.core.enable {
       keep-outputs          = true
       keep-derivations      = true
     '';
+  };
+
+  systemd.user.services.attic-watch-store = {
+    description = "Attic Nix Store Watcher";
+    wantedBy = [ "default.target" ];
+    after = [ "network-online.target" ];
+    unitConfig = {
+      ConditionPathExists = "%h/.config/attic/config.toml";
+    };
+    serviceConfig = {
+      ExecStart = "${pkgs.attic-client}/bin/attic watch-store homelab:main";
+      Restart = "always";
+      RestartSec = "15s";
+    };
   };
 
   nixpkgs.flake = {

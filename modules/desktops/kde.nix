@@ -194,6 +194,7 @@ in
 
     environment = {
       systemPackages = [
+        pkgs.kdePackages.filelight
         pkgs.kdePackages.packagekit-qt
         pkgs.xclip
         pkgs.xdg-utils
