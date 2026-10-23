@@ -15,6 +15,20 @@
       openFirewall = true;
     };
 
+    # Upstream nixpkgs sunshine module sets obsolete services.avahi.publish options.
+    # Null them out and configure the modern services.avahi.settings.publish options.
+    services.avahi = {
+      publish = {
+        enable = lib.mkForce null;
+        userServices = lib.mkForce null;
+      };
+      settings.publish = {
+        disable-publishing = false;
+        disable-user-service-publishing = false;
+        publish-addresses = true;
+      };
+    };
+
     networking.firewall = {
       enable = true;
       allowedTCPPorts = [
