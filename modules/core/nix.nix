@@ -50,6 +50,7 @@ lib.mkIf config.custom.core.enable {
     description = "Attic Nix Store Watcher";
     wantedBy = [ "default.target" ];
     after = [ "network-online.target" ];
+    restartIfChanged = false;
     unitConfig = {
       ConditionPathExists = "%h/.config/attic/config.toml";
     };

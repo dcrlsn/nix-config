@@ -49,6 +49,7 @@
       distrobox.enable = true;
       fastfetch.enable = true;
       nixfmt.enable = true;
+      eza.enable = true;
     };
     theming.enable = true;
   };

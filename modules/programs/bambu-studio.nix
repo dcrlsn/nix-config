@@ -1,4 +1,5 @@
 {
+  inputs,
   config,
   lib,
   pkgs,
@@ -9,10 +10,15 @@ let
   cfg = config.custom.programs.bambu-studio;
   isNvidia = builtins.elem "nvidia" config.services.xserver.videoDrivers;
 
-  bambu-studio-wrapped = pkgs.symlinkJoin {
+  bambuPkgs = import inputs.nixpkgs-bambu {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
+
+  bambu-studio-wrapped = bambuPkgs.symlinkJoin {
     name = "bambu-studio-wrapped";
-    paths = [ pkgs.bambu-studio ];
-    buildInputs = [ pkgs.makeWrapper ];
+    paths = [ bambuPkgs.bambu-studio ];
+    buildInputs = [ bambuPkgs.makeWrapper ];
     postBuild = ''
       wrapProgram $out/bin/bambu-studio \
         --set __GLX_VENDOR_LIBRARY_NAME mesa \
@@ -29,7 +35,7 @@ let
     '';
   };
 
-  bambuPkg = if cfg.nvidiaWorkaround then bambu-studio-wrapped else pkgs.bambu-studio;
+  bambuPkg = if cfg.nvidiaWorkaround then bambu-studio-wrapped else bambuPkgs.bambu-studio;
 in
 {
   options.custom.programs.bambu-studio = {
