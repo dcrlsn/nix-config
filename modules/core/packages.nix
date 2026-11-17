@@ -39,6 +39,10 @@ lib.mkIf config.custom.core.enable {
       gcc
       cmake
       ripgrep
+
+      # Kubernetes
+      kubectl
+      kubernetes-helm
     ];
   };
 

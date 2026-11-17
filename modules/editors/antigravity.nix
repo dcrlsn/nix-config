@@ -69,28 +69,48 @@ in
       anti = "antigravity-ide";
     };
 
-    home-manager.users.${vars.user} = { lib, ... }: lib.mkIf cfg.enableIde {
-      home.file = {
-        ".antigravity-ide/extensions/${tokyoNightExt.vscodeExtUniqueId}".source =
-          "${tokyoNightExt}/share/vscode/extensions/${tokyoNightExt.vscodeExtUniqueId}";
-      };
+    home-manager.users.${vars.user} = { lib, ... }: lib.mkMerge [
+      {
+        xdg.configFile."autostart/antigravity.desktop".source =
+          "${baseAppPkg}/share/applications/antigravity.desktop";
 
-      home.activation.setAntigravitySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        for SETTINGS_DIR in "$HOME/.antigravity-ide/User" "$HOME/.config/Antigravity IDE/User"; do
-          SETTINGS_FILE="$SETTINGS_DIR/settings.json"
-          $DRY_RUN_CMD mkdir -p "$SETTINGS_DIR"
-          if [ -L "$SETTINGS_FILE" ]; then
-            $DRY_RUN_CMD rm -f "$SETTINGS_FILE"
-          fi
-          if [ ! -f "$SETTINGS_FILE" ]; then
-            $DRY_RUN_CMD cp "${defaultSettingsFile}" "$SETTINGS_FILE"
-          else
-            TMP_FILE=$(mktemp)
-            ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$SETTINGS_FILE" "${defaultSettingsFile}" > "$TMP_FILE" && mv "$TMP_FILE" "$SETTINGS_FILE"
-          fi
-          $DRY_RUN_CMD chmod 644 "$SETTINGS_FILE"
-        done
-      '';
-    };
+        programs.plasma.window-rules = lib.mkIf config.custom.desktops.kde.enable [
+          {
+            description = "Start Antigravity minimized";
+            match.window-class = {
+              value = "Antigravity";
+              type = "substring";
+            };
+            apply.minimize = {
+              value = true;
+              apply = "initially";
+            };
+          }
+        ];
+      }
+      (lib.mkIf cfg.enableIde {
+        home.file = {
+          ".antigravity-ide/extensions/${tokyoNightExt.vscodeExtUniqueId}".source =
+            "${tokyoNightExt}/share/vscode/extensions/${tokyoNightExt.vscodeExtUniqueId}";
+        };
+
+        home.activation.setAntigravitySettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          for SETTINGS_DIR in "$HOME/.antigravity-ide/User" "$HOME/.config/Antigravity IDE/User"; do
+            SETTINGS_FILE="$SETTINGS_DIR/settings.json"
+            $DRY_RUN_CMD mkdir -p "$SETTINGS_DIR"
+            if [ -L "$SETTINGS_FILE" ]; then
+              $DRY_RUN_CMD rm -f "$SETTINGS_FILE"
+            fi
+            if [ ! -f "$SETTINGS_FILE" ]; then
+              $DRY_RUN_CMD cp "${defaultSettingsFile}" "$SETTINGS_FILE"
+            else
+              TMP_FILE=$(mktemp)
+              ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$SETTINGS_FILE" "${defaultSettingsFile}" > "$TMP_FILE" && mv "$TMP_FILE" "$SETTINGS_FILE"
+            fi
+            $DRY_RUN_CMD chmod 644 "$SETTINGS_FILE"
+          done
+        '';
+      })
+    ];
   };
 }
