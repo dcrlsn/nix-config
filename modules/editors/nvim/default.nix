@@ -14,11 +14,6 @@
   config = lib.mkIf config.custom.editors.nvim.enable {
     environment = {
       systemPackages = with pkgs; [
-        go
-        nodejs
-        python3
-        rustc
-        cargo
         git
         gcc
         gnumake

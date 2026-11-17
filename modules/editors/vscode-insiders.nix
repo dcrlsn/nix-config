@@ -28,7 +28,7 @@ let
   tokyoNightExt = pkgs.vscode-extensions.enkia.tokyo-night;
   nixIdeExt = pkgs.vscode-extensions.jnoortheen.nix-ide;
 
-  defaultSettings = builtins.toJSON {
+  defaultSettingsFile = pkgs.writeText "vscode-insiders-defaults.json" (builtins.toJSON {
     "workbench.colorTheme" = "Tokyo Night";
     "editor.fontFamily" = "'FiraCode Nerd Font', 'Fira Code', monospace";
     "editor.fontLigatures" = true;
@@ -39,7 +39,7 @@ let
       "[Tokyo Night Storm]" = { "enabled" = false; };
       "[Tokyo Night Light]" = { "enabled" = false; };
     };
-  };
+  });
 in
 {
   options.custom.editors.vscode-insiders = {
@@ -70,12 +70,11 @@ in
         if [ -L "$SETTINGS_FILE" ]; then
           $DRY_RUN_CMD rm -f "$SETTINGS_FILE"
         fi
-        DEFAULTS='${defaultSettings}'
         if [ ! -f "$SETTINGS_FILE" ]; then
-          echo "$DEFAULTS" > "$SETTINGS_FILE"
+          $DRY_RUN_CMD cp "${defaultSettingsFile}" "$SETTINGS_FILE"
         else
           TMP_FILE=$(mktemp)
-          ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$SETTINGS_FILE" <(echo "$DEFAULTS") > "$TMP_FILE" && mv "$TMP_FILE" "$SETTINGS_FILE"
+          ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$SETTINGS_FILE" "${defaultSettingsFile}" > "$TMP_FILE" && mv "$TMP_FILE" "$SETTINGS_FILE"
         fi
         $DRY_RUN_CMD chmod 644 "$SETTINGS_FILE"
       '';

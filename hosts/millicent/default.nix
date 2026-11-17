@@ -37,6 +37,7 @@
       slack.enable = true;
       teams.enable = true;
       vesktop.enable = true;
+      wl-clipboard.enable = true;
     };
     shell = {
       zsh.enable = true;
@@ -50,6 +51,7 @@
       eza.enable = true;
     };
     theming.enable = true;
+    toolchains.enable = true;
   };
 
   boot = {
