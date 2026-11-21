@@ -15,6 +15,7 @@
       go
       nodejs
       python3
+      uv
       rustc
       cargo
     ];

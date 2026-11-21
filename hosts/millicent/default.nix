@@ -28,6 +28,7 @@
     programs = {
       alacritty.enable = true;
       bambu-studio.enable = true;
+      openscad.enable = true;
       copilot.enable = true;
       discord.enable = true;
       firefox.enable = true;
