@@ -24,6 +24,7 @@
     };
     gaming = {
       steam.enable = true;
+      chiaki-ng.enable = true;
     };
     programs = {
       alacritty.enable = true;
@@ -37,7 +38,6 @@
       libreoffice.enable = true;
       slack.enable = true;
       teams.enable = true;
-      vesktop.enable = true;
       wl-clipboard.enable = true;
     };
     shell = {
