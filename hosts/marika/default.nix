@@ -25,7 +25,6 @@
     gaming = {
       steam.enable = true;
       cemu.enable = true;
-      chiaki-ng.enable = true;
     };
     programs = {
       alacritty.enable = true;

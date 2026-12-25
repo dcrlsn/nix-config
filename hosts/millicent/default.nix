@@ -24,7 +24,6 @@
     };
     gaming = {
       steam.enable = true;
-      chiaki-ng.enable = true;
     };
     programs = {
       alacritty.enable = true;
